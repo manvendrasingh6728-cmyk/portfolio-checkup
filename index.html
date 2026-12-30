@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio checkup</title>
+<meta name="claude:search" content="A portfolio checkup tool for Canadian investors. Enter your own funds and stocks or open a made-up example, then see how few companies the money really sits in, the industry and country mix, how it would have done in 2008, early 2020 and 2022, and what fees cost, next to one simple fund. Saves a PDF report. White page with teal charts and a hundred-coin picture of one dollar. Also called a portfolio x-ray or fund overlap checker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Libre+Caslon+Text&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1416);--ink:light-dark(#14161a,#eef2f2);--soft:light-dark(#555c63,#a3b0b2);--rule:light-dark(#d5d9dc,#2b383b);--you:light-dark(#0b5d63,#4db6bd);--idx:light-dark(#a9b1b6,#66757a);--field:light-dark(#e3eff0,#13272a)}
+:root[data-theme=light]{color-scheme:light}[hidden]{display:none!important}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.band>*{max-width:1160px;margin-inline:auto;overflow-wrap:break-word}
+.tint{background:var(--field)}
+h1,h2,.big{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px);margin:6px auto 14px}h2{font-size:clamp(24px,3vw,32px);margin:0 auto 10px}h3{font-size:16px;margin:0 0 10px}
+p{margin:0 0 14px;max-width:68ch}.band>p{margin-inline:auto;max-width:1160px}.band>p>span{display:block;max-width:68ch}
+.soft,small{color:var(--soft);font-size:14px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,5vw,72px);margin-top:26px}
+.coins{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;max-width:340px;margin:0 0 12px}
+.coins i{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--idx)}.coins i.on{background:var(--c);border-color:var(--c)}
+.big{font-size:40px;display:block}
+.row{display:grid;grid-template-columns:minmax(0,11rem) minmax(0,1fr);gap:4px 16px;padding:10px 0;border-top:1px solid var(--rule);align-items:center}
+.row b{font-weight:600;display:block;line-height:1.3}
+.bar{display:flex;align-items:center;gap:8px;font-size:14px;font-variant-numeric:tabular-nums;margin:3px 0;white-space:nowrap}
+.bar i{height:12px;border-radius:0 4px 4px 0;background:var(--c);min-width:2px;flex:none}
+.y{--c:var(--you)}.x{--c:var(--idx)}
+.key{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;margin:0 auto 12px}.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--c);margin-right:7px;vertical-align:-1px}
+.h{display:grid;grid-template-columns:minmax(0,1fr) 8.5rem 44px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--rule);line-height:1.35}.h small{display:block}
+select,input,button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--idx);border-radius:6px;min-height:44px;padding:0 10px;width:100%}
+button{cursor:pointer;width:auto;padding:0 16px}.h button{padding:0}:focus-visible{outline:3px solid var(--you);outline-offset:2px}
+.rv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;margin-top:20px}@media(max-width:760px){.rv{grid-template-columns:minmax(0,1fr)}}
+.pick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:20px 28px;margin-top:24px}.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pick button{width:100%;height:100%;text-align:left;padding:12px 14px;line-height:1.35}.pick>div{display:flex;flex-direction:column}.pick>div>:last-child{flex:1}.pick b,.pick small{display:block}.pick button[aria-pressed=true] small{color:inherit}
+@media(max-width:760px){.pick{grid-template-columns:minmax(0,1fr)}}@media(max-width:560px){.ex{grid-template-columns:minmax(0,1fr)}}
+#cl button[aria-pressed=true],.main{background:var(--you);color:var(--bg);border-color:var(--you)}
+.band>.find{position:relative;margin-bottom:18px}.find label{display:block}.find input,#ls{max-width:34rem}.find input{margin-top:4px}
+#ls{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--idx);border-radius:6px;max-height:320px;overflow:auto;box-shadow:0 8px 24px #0003}
+#ls li{margin:0;padding:9px 10px;border-radius:4px;cursor:pointer;line-height:1.35}#ls li[aria-selected=true]{background:var(--field)}#ls li.no{cursor:default;color:var(--soft)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+label{font-size:14px;color:var(--soft)}
+details{border-top:1px solid var(--rule);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
+.scroll{overflow-x:auto;max-width:100%}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:7px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}th:first-child,td:first-child{text-align:left}
+li{margin-bottom:8px;max-width:75ch}a{color:var(--you)}
+@media(max-width:640px){.cols{grid-template-columns:minmax(0,1fr)}.pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.coins{gap:3px}.big{font-size:32px}.row{grid-template-columns:minmax(0,1fr)}.h{grid-template-columns:minmax(0,1fr) 6.5rem 44px}}
+</style></head><body>
+<header class="band tint">
+<div class="soft">Portfolio checkup</div>
+<h1>See what your investments really own</h1>
+<p><span>Funds can look different and still hold the same companies. List your investments, and this shows where the money really goes, how the mix would have done in past crashes, and what the fees cost.</span></p>
+<div class="pick" id="cl"><div><h3>Check your own</h3><button id="own" aria-pressed="false"><b>Enter my investments</b><small>Search for each fund or stock and type the amount</small></button></div>
+<div><h3>Or see how it works with a made-up person</h3><div class="ex" id="ex"></div></div></div>
+</header>
+<section class="band" id="res">
+<div class="soft" id="now"></div>
+<h2 id="head"></h2>
+<p><span id="lede"></span></p>
+<div class="cols pair"><div><div class="coins y" id="g1" role="img"></div><span class="big" id="n1"></span><span id="t1"></span></div>
+<div><div class="coins x" id="g2" role="img"></div><span class="big" id="n2"></span><span id="t2"></span></div></div>
+<p class="soft" style="margin-top:20px">Each circle is one cent of a dollar invested. The filled ones are the cents that go into the eight biggest companies.</p>
+</section>
+
+<section class="band tint" id="rev"><h2>My recommendation for this new grad</h2><div class="rv" id="rt"></div><div class="acts"><button id="swap" class="main"></button></div></section>
+<section class="band" id="p"><h2 id="ph"></h2>
+<p><span id="who"></span></p>
+<div class="find"><label for="q">Add a fund or stock</label><input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="ls" aria-autocomplete="list" autocomplete="off" placeholder="Search by name or ticker, like Apple or XEQT"><ul id="ls" role="listbox" aria-label="Matches" hidden></ul></div>
+<div id="hold"></div><p id="tot" class="soft"></p>
+<div class="acts"><button id="pdf" class="main">Download PDF report</button><button id="clear">Clear all</button></div><p id="msg" class="soft" role="status"></p>
+<p style="margin-top:20px"><label for="cmp">Compare with one simple fund</label><select id="cmp" style="max-width:34rem;display:block;margin-top:4px"><option value="a">XEQT: 100% stocks, in one fund</option><option value="b">XGRO: 80% stocks and 20% bonds, in one fund</option><option value="c">XBAL: 60% stocks and 40% bonds, in one fund</option></select></p>
+</section>
+
+<section class="band tint"><h2 id="coH"></h2><p><span>A fund is a basket of companies, so two funds can both hold Apple. This adds up every place each company turns up.</span><span id="hid" class="soft"></span></p><div class="key"><span class="y">This portfolio</span><span class="x cn"></span></div><div id="co"></div></section>
+
+<section class="band"><h2 id="mixH"></h2><p><span>If one industry or country has a bad year, this is how much of the money feels it.</span></p><div class="key"><span class="y">This portfolio</span><span class="x cn"></span></div>
+<div class="cols"><div><h3>By industry</h3><div id="sec"></div></div><div><h3>By type and country</h3><div id="geo"></div></div></div></section>
+
+<section class="band tint"><h2 id="stH"></h2><p><span id="stP"></span></p><div class="key"><span class="y">This portfolio</span><span class="x cn"></span></div><div id="st"></div>
+<p class="soft" style="margin-top:14px">Some of these funds did not exist in 2008 or have no published early-2020 figure, so a market index stands in for them. The table below marks each one.</p></section>
+
+<section class="band"><h2 id="feH"></h2><p><span>A fund takes its fee out of your money every year, whether it goes up or down.</span><span id="feP"></span></p>
+<div class="cols"><div><h3>Fees over 25 years</h3><div id="fe"></div><p class="soft">Growth of 6.3% a year before fees, FP Canada's 2026 guideline for Canadian stocks. Same growth for both, so only the fees differ. No new deposits.</p></div><div><h3>Who charges what, per year</h3><div id="fl"></div></div></div></section>
+
+<section class="band tint"><h2>How the numbers work</h2>
+<details open><summary>The method in five lines</summary><ol>
+<li><b>Company share:</b> money in each fund × that company's weight in the fund, added across all funds.</li>
+<li><b>Mix:</b> the same sum, using each fund's published industry and country weights.</li>
+<li><b>Bad years:</b> each holding's share of the portfolio × its return in that period, added up. It uses today's mix with no trading.</li>
+<li><b>Fees:</b> money in each fund × its management expense ratio (MER). Trading commissions and advice fees are left out.</li>
+<li><b>25-year cost:</b> each holding grows at 6.3% minus its MER, compared with the same money at 6.3% with no fee.</li></ol></details>
+<details><summary>Returns and fees used for each holding</summary><div class="scroll"><table><thead><tr><th>Holding</th><th>MER</th><th>2008</th><th>Jan to Mar 2020</th><th>2022</th></tr></thead><tbody id="tb"></tbody></table></div><p class="soft" style="margin-top:10px">* A stand-in, not the holding's own return.</p></details>
+<details><summary>What is approximate</summary><ul>
+<li>Company shares are minimums. They count only the largest holdings each fund publishes (the top 10 to 25), so small positions are missed.</li>
+<li>Dates differ. Most holdings lists are from November or December 2026. XIU's is from April 2026, the RBC funds' industry weights are from May and October 2026, and ZLB's list is from November 2025.</li>
+<li>XUS uses ZSP's holdings list, because both funds copy the S&amp;P 500.</li>
+<li>VEQT, XGRO, VGRO and XBAL are funds made of other funds. Their company weights are estimated from the funds inside them. XGRO and XBAL use XEQT's industry split for their stock part.</li>
+<li>RBC Select Balanced holds other RBC funds and does not publish the companies inside, so it adds nothing to the company count.</li>
+<li>Fund companies sort industries differently. Technology and communications are combined here so they line up better, but it is not an exact match.</li>
+<li>2008 stand-ins use the matching market index in Canadian dollars. XQQ hedges currency, so it uses the Nasdaq-100 in US dollars. TEC, Shopify and Tesla use the Nasdaq-100 converted to Canadian dollars. Mixed funds use a blend of indexes at today's mix.</li>
+<li>VDY and ZLB use the whole Canadian market for 2008, although they hold a narrower set of companies.</li>
+<li>Single-stock returns are worked out from month-end prices adjusted for dividends. US stocks are converted to Canadian dollars using the S&amp;P 500's return in each currency.</li></ul></details>
+<details><summary>Sources</summary><ul id="src"></ul></details>
+<p class="soft" style="margin-top:16px">For learning only. This is not investment advice, and past returns do not predict future ones.</p></section>
+<script src="data.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+const Y=25,GR=.063,PER=['2008','January to March 2020','2022'],WH=['The financial crisis, full year','The COVID crash, first quarter','Rising interest rates, full year'];
+let H=CL.grad.h.map(x=>[...x]),C='a',mine=[]; // mine keeps the visitor's own list while they look at an example
+const T=k=>F[k].t||k,who=()=>Object.keys(CL).find(c=>JSON.stringify(CL[c].h)===JSON.stringify(H));
+const $$=n=>'$'+Math.round(n).toLocaleString('en-CA'),pc=(n,d=0)=>n.toFixed(d)+'%',sg=n=>(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1)+'%';
+const words=['No','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten'],wd=n=>words[n]||String(n);
+
+function analyze(list){
+ const tot=list.reduce((a,x)=>a+x[1],0),co={},via={},s=S.map(()=>0),g=G.map(()=>0),r=[0,0,0],hit={};let fee=0,end=0;
+ for(const[k,v]of list){if(!(v>0))continue;const f=F[k],w=v/tot,ss=f.s.reduce((a,b)=>a+b),gs=f.g.reduce((a,b)=>a+b);
+  for(const c in f.co){co[c]=(co[c]||0)+w*f.co[c];(via[c]??=new Set).add(k)}
+  f.s.forEach((x,i)=>s[i]+=w*x/ss*100);f.g.forEach((x,i)=>g[i]+=w*x/gs*100);
+  f.r.forEach((x,i)=>r[i]+=w*x);hit[k]=(hit[k]||[0,0,0]).map((x,i)=>x+w*f.r[i]);
+  fee+=v*f.m/100;end+=v*(1+GR-f.m/100)**Y}
+ const top=Object.entries(co).sort((a,b)=>b[1]-a[1]),t8=top.slice(0,8).reduce((a,x)=>a+x[1],0);
+ return{tot,co,via,s,g,r,hit,fee,mer:fee/tot*100,lost:tot*(1+GR)**Y-end,top,t8,n:Object.keys(hit).length};
+}
+const bar=(c,w,t)=>`<div class="bar ${c}"><i style="width:calc((100% - 8.5rem) * ${Math.max(0,w)/100})"></i>${t}</div>`;
+const row=(a,sub,b)=>`<div class="row"><div><b>${a}</b>${sub?`<small>${sub}</small>`:''}</div><div>${b}</div></div>`;
+const coins=(e,n,l)=>{$(e).innerHTML=Array.from({length:100},(_,i)=>`<i class="${i<Math.round(n)?'on':''}"></i>`).join('');$(e).setAttribute('aria-label',l)};
+
+function rows(){
+ $('hold').innerHTML=H.map(([k,v],i)=>`<div class="h"><div><b>${T(k)}</b><small>${F[k].n}</small></div><input id="v-${k}" data-i="${i}" type="number" min="0" step="100" inputmode="decimal" value="${v}" aria-label="Dollars in ${F[k].n}"><button data-x="${i}" aria-label="Remove ${F[k].n}">×</button></div>`).join('');
+}
+function draw(){
+ const L=H.filter(x=>x[1]>0);
+ document.querySelectorAll('section:not(#p)').forEach(e=>e.hidden=!L.length);
+ const cur=who(),cid=cur&&(CL[cur].of||cur);document.querySelectorAll('#ex button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cid));$('own').setAttribute('aria-pressed',!cur);$('ph').textContent=cur?CL[cur].ph||`What the ${CL[cur].b.toLowerCase()} owns`:'Your investments';$('now').textContent=cur?`Example: ${CL[cur].b.toLowerCase()} (made up)`:'Your own mix';$('swap').textContent=cur===cid?'See the checkup after the change':'Back to the original portfolio';$('pdf').disabled=!L.length;$('msg').textContent='';$('tot').textContent='';$('who').textContent=cur?CL[cur].who+' Change anything here to see what happens.':'Every chart updates as you change these.';$('rev').hidden=!REV[cid];
+ const me=analyze(L.length?L:[['XEQT',1]]);if(!L.length){$('who').textContent='Add your first fund or stock. The checkup appears as soon as you do.';return}
+ const cm=CMP[C],ix=analyze([[cm.k,me.tot]]);document.querySelectorAll('.cn').forEach(e=>e.textContent=cm.l);
+ const c1=Math.round(me.t8),c2=Math.round(ix.t8),nw=wd(me.n);
+ const cnt=me.top.length<8?words[me.top.length].toLowerCase()+' compan'+(me.top.length>1?'ies':'y'):'eight companies',hid=L.filter(x=>F[x[0]].hid).map(x=>F[x[0]].n);
+ $('head').textContent=me.top.length?`${nw} investment${me.n>1?'s':''}, but ${hid.length?'at least ':''}${c1}¢ of every $1 goes into just ${cnt}`:hid.length?'This portfolio does not say which companies it owns':'No company stocks here, just bonds or savings';
+ const mc=Object.entries(me.via).filter(x=>x[1].size>1).sort((a,b)=>me.co[b[0]]-me.co[a[0]]);
+ $('lede').textContent=mc.length?`${mc.length===1?'One company is':mc.length+' companies are'} in here more than once, through different investments. The biggest is ${N[mc[0][0]]}: it sits inside ${wd(mc[0][1].size).toLowerCase()} of these ${nw.toLowerCase()} investments.`:'No company turns up in more than one of these investments.';
+ $('hid').textContent=hid.length?`${hid.join(' and ')} does not publish which companies it owns, so the real overlap is probably higher.`:'';
+ coins('g1',c1,`${c1} of 100 cents`);coins('g2',c2,`${c2} of 100 cents`);
+ $('n1').textContent=c1+'¢';$('n2').textContent=c2+'¢';$('t1').textContent='of each $1 in this portfolio';$('t2').textContent=`of each $1 in ${cm.l}, ${cm.d}`;
+ $('tot').textContent=`Total: ${$$(me.tot)}`;
+ const P=me.top.slice(0,8),mx=P.length?Math.max(P[0][1],...P.map(x=>ix.co[x[0]]||0)):1;
+ $('coH').textContent=P.length?`${N[P[0][0]]} is the biggest company here, at ${pc(P[0][1],1)} of the money`:'No companies to add up';
+ $('co').innerHTML=P.map(([c,w])=>row(N[c],'in '+[...me.via[c]].map(k=>F[k].st?k+' shares':T(k)).join(', '),bar('y',w/mx*100,`${pc(w,1)} · ${$$(w*me.tot/100)}`)+bar('x',(ix.co[c]||0)/mx*100,ix.co[c]?pc(ix.co[c],1):'not in its published list'))).join('');
+ const mix=(names,a,b)=>{const m=Math.max(...a,...b);return names.map((n,i)=>[n,a[i],b[i]]).filter(x=>x[1]>=.5||x[2]>=.5).sort((x,y)=>y[1]-x[1]).map(([n,x,y])=>row(n,'',bar('y',x/m*100,pc(x))+bar('x',y/m*100,pc(y)))).join('')};
+ $('sec').innerHTML=mix(S,me.s,ix.s);$('geo').innerHTML=mix(G,me.g,ix.g);
+ const si=me.s.indexOf(Math.max(...me.s));$('mixH').textContent=`${S[si]} ${[2].includes(si)?'companies ':''}make up ${pc(me.s[si])}, against ${pc(ix.s[si])} in ${cm.l}`;
+ // Lead with the period where the gap to the comparison fund is widest
+ const gap=me.r.map((x,i)=>Math.abs(x-ix.r[i])),j=gap.indexOf(Math.max(...gap)),did=x=>`${x<0?'lost':'gained'} ${pc(Math.abs(x))}`;
+ $('stH').textContent=`In ${PER[j]} it would have ${did(me.r[j])}. ${gap[j]<.5?'So would '+cm.l:cm.l+' would have '+did(ix.r[j])}.`.replace(/\.$/,'');
+ const w=Object.entries(me.hit).sort((a,b)=>a[1][j]-b[1][j])[0],better=PER.filter((_,i)=>me.r[i]-ix.r[i]>.5),worse=PER.filter((_,i)=>me.r[i]-ix.r[i]<-.5);
+ $('stP').textContent=(me.n>1&&w[1][j]<0&&me.r[j]<0?`About ${$$(Math.abs(w[1][j])*me.tot/100)} of that loss would have come from ${F[w[0]].n}. `:'')+(better.length===3?`It would have done better than ${cm.l} in all three periods.`:worse.length===3?`It would have done worse than ${cm.l} in all three periods.`:better.length?`It would have done better than ${cm.l} in ${better.join(' and ')}.`:'');
+ const sm=Math.max(...me.r.map(Math.abs),...ix.r.map(Math.abs));
+ $('st').innerHTML=PER.map((p,i)=>row(p,WH[i],bar('y',Math.abs(me.r[i])/sm*100,`${sg(me.r[i])} · ${me.r[i]<0?'−':'+'}${$$(Math.abs(me.r[i])*me.tot/100)}`)+bar('x',Math.abs(ix.r[i])/sm*100,`${sg(ix.r[i])} · ${ix.r[i]<0?'−':'+'}${$$(Math.abs(ix.r[i])*me.tot/100)}`))).join('');
+ const by={};for(const[k,v]of L)by[k]=(by[k]||0)+v;const fl=Object.entries(by).map(([k,v])=>[k,v,v*F[k].m/100]).sort((a,b)=>b[2]-a[2]),t=fl[0];
+ $('feH').textContent=me.fee?`${F[t[0]].n} holds ${pc(t[1]/me.tot*100)} of the money and charges ${pc(t[2]/me.fee*100)} of the fees`:'There are no fund fees here';
+ $('feP').textContent=`This portfolio pays ${$$(me.fee)} a year (${pc(me.mer,2)}). ${cm.l} would cost ${$$(ix.fee)} (${pc(ix.mer,2)}).`;
+ const fm=Math.max(me.lost,ix.lost,1);$('fe').innerHTML=row('Given up to fees','',bar('y',me.lost/fm*100,$$(me.lost))+bar('x',ix.lost/fm*100,$$(ix.lost)));
+ const lm=Math.max(...fl.map(x=>x[2]),1);$('fl').innerHTML=fl.map(([k,v,f])=>row(T(k),`${pc(F[k].m,2)} on ${$$(v)}`,bar('y',f/lm*100,$$(f)))).join('');
+}
+const save=()=>{try{localStorage.setItem('pc1',JSON.stringify({H,C,mine}))}catch{}window.claude?.hot?.snapshot?.(()=>({H,C,mine}))};
+const upd=()=>{draw();save()};
+const load=c=>{if(!who())mine=H;H=CL[c].h.map(x=>[...x]);C=CL[c].c;$('cmp').value=C;rows();upd()};
+$('rt').innerHTML=REV.grad.map(([h,x])=>`<div><h3>${h}</h3><p>${x}</p></div>`).join('');
+$('swap').onclick=()=>{load(who()==='grad'?'gradnew':'grad');$('res').scrollIntoView({block:'start'})};
+$('ex').innerHTML=Object.entries(CL).filter(([,c])=>!c.of).map(([k,c])=>`<button id="ex-${k}" data-c="${k}" aria-pressed="false"><b>${c.b}</b><small>${c.t}</small></button>`).join('');
+$('ex').onclick=e=>{const b=e.target.closest('button');if(b)load(b.dataset.c)};
+$('own').onclick=()=>{if(who()){H=mine.map(x=>[...x]);rows();upd()}$('p').scrollIntoView({block:'start'});$('q').focus({preventScroll:true})};
+$('hold').addEventListener('input',e=>{const i=e.target.dataset.i;if(i==null)return;H[i][1]=Math.max(0,+e.target.value||0);upd()});
+$('hold').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){H.splice(+b.dataset.x,1);rows();upd();$('q').focus()}});
+$('clear').onclick=()=>{H=[];rows();upd();$('q').focus()};
+// Search: every word typed must appear in the ticker, name or extra words
+const q=$('q'),ls=$('ls');let hits=[],at=0;
+const find=t=>{const w=t.toLowerCase().split(/\s+/).filter(Boolean);return Object.keys(F).map(k=>{const f=F[k],tk=k.toLowerCase(),nm=f.n.toLowerCase(),all=`${tk} ${nm} ${f.kw||''}`;return[k,w.every(x=>all.includes(x))?(tk===w[0]?0:tk.startsWith(w[0]||'')?1:nm.startsWith(w[0]||'')?2:nm.includes(w[0]||'')?3:4):9]}).filter(x=>x[1]<9).sort((a,b)=>a[1]-b[1]).map(x=>x[0])};
+const show=()=>{hits=find(q.value);ls.innerHTML=hits.map((k,i)=>`<li id="o${i}" role="option" data-k="${k}" aria-selected="${i===at}"><b>${T(k)}</b> · ${F[k].n}${H.some(x=>x[0]===k)?' <small>(already added)</small>':''}</li>`).join('')||`<li class="no">Not in the list yet. It covers ${Object.keys(F).length} funds and stocks so far.</li>`;ls.hidden=false;q.setAttribute('aria-expanded','true');if(hits.length){q.setAttribute('aria-activedescendant','o'+at);$('o'+at).scrollIntoView({block:'nearest'})}};
+const hide=()=>{ls.hidden=true;q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant')};
+const add=k=>{if(!H.some(x=>x[0]===k)){H.push([k,1000]);rows();upd()}q.value='';hide();const e=$('v-'+k);e.focus();e.select()};
+let tm;q.onfocus=q.oninput=()=>{clearTimeout(tm);at=0;show()};q.onblur=()=>{tm=setTimeout(hide,150)};
+q.onkeydown=e=>{if(e.key==='Escape')return hide();if(e.key==='Enter'){if(!ls.hidden&&hits[at]){e.preventDefault();add(hits[at])}return}const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d&&hits.length){e.preventDefault();at=(at+d+hits.length)%hits.length;show()}};
+ls.onmousedown=e=>{e.preventDefault();const l=e.target.closest('[data-k]');if(l)add(l.dataset.k)};
+// PDF report: one letter page drawn with jsPDF, loaded the first time it is needed
+const lib=()=>window.jspdf?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='jspdf.umd.min.js';e.onload=ok;e.onerror=no;document.head.append(e)});
+const cl=t=>String(t).replace(/−/g,'-').replace(/[^\x20-\xff]/g,'');
+function report(){
+ const d=new window.jspdf.jsPDF({unit:'pt',format:'letter'}),L=H.filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),me=analyze(L),cm=CMP[C],ix=analyze([[cm.k,me.tot]]),W=612,M=44,teal=[11,93,99],grey=[169,177,182],soft=[85,92,99];
+ let y=0;const t=(s,x,yy,o={})=>{d.setFont(o.f||'helvetica',o.b?'bold':'normal');d.setFontSize(o.z||9);d.setTextColor(...(o.c||[20,22,26]));const l=o.w?d.splitTextToSize(cl(s),o.w):cl(s);d.text(l,x,yy,{align:o.a||'left'});return(Array.isArray(l)?l.length:1)*(o.z||9)*1.25};
+ const rule=yy=>{d.setDrawColor(213,217,220);d.line(M,yy,W-M,yy)},rect=(x,yy,w,h,c)=>{d.setFillColor(...c);d.rect(x,yy,Math.max(w,.6),h,'F')};
+ const cur=who(),name=cur?CL[cur].b+' (made-up example)':'Your portfolio';
+ d.setFillColor(227,239,240);d.rect(0,0,W,138,'F');
+ t('Portfolio checkup',M,32,{c:soft});t(new Date().toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'}),W-M,32,{a:'right',c:soft});
+ y=54+t($('head').textContent,M,56,{f:'times',z:20,w:W-2*M});t(name+' · '+$$(me.tot),M,y+2,{b:1});t($('lede').textContent,M,y+16,{w:W-2*M,c:soft});
+ const X2=318,CW=250;
+ const head=(s,x,yy)=>t(s,x,yy,{b:1,z:11});
+ const bars=(rows,x,yy,w,lab,max,end=62)=>{for(const[n,a,b,tx,ty]of rows){t(n,x,yy+8,{z:8,w:lab-6});const s=w-lab-end;rect(x+lab,yy+1,Math.abs(a)/max*s,6,teal);t(tx,x+lab+Math.abs(a)/max*s+4,yy+7,{z:7.5});if(b!=null){rect(x+lab,yy+9,Math.abs(b)/max*s,6,grey);t(ty,x+lab+Math.abs(b)/max*s+4,yy+15,{z:7.5,c:soft})}yy+=b!=null?21:14}return yy};
+ rect(M,150,8,8,teal);t('This portfolio',M+12,157,{z:8});rect(M+84,150,8,8,grey);t(`${cm.l}: ${cm.d}`,M+96,157,{z:8});
+ // left column: holdings, companies
+ head('What it holds',M,182);y=197;const sh=L.slice(0,9);
+ for(const[k,v]of sh){t(F[k].st?F[k].n+' shares':`${F[k].t?'':k+'  '}${F[k].n}`,M,y,{z:8});t($$(v),M+CW,y,{z:8,a:'right'});y+=13}
+ if(L.length>9){t(`and ${L.length-9} more, ${$$(L.slice(9).reduce((a,x)=>a+x[1],0))}`,M,y,{z:8,c:soft});y+=13}
+ const top=me.top.slice(0,8);let ly=y+14;
+ head('Biggest companies, added up across every fund',M,ly);
+ if(top.length)ly=bars(top.map(([c,w])=>[N[c],w,ix.co[c]||0,pc(w,1),ix.co[c]?pc(ix.co[c],1):'not listed']),M,ly+8,CW,92,Math.max(...top.map(x=>Math.max(x[1],ix.co[x[0]]||0))));else ly+=14+t('No company list is published for these holdings.',M,ly+14,{z:8,c:soft});
+ if($('hid').textContent)ly+=t($('hid').textContent,M,ly+8,{z:7.5,w:CW,c:soft});
+ // right column: industries, type
+ const mix=(names,a,b)=>names.map((n,i)=>[n,a[i],b[i],pc(a[i]),pc(b[i])]).filter(x=>x[1]>=.5||x[2]>=.5).sort((p,q)=>q[1]-p[1]);
+ let ry=182;head('Industries',X2,ry);let m=mix(S.map(x=>x.replace('Technology','Tech').replace('Utilities and','Utilities,')),me.s,ix.s);ry=bars(m,X2,ry+8,CW,118,Math.max(...m.map(x=>Math.max(x[1],x[2]))));
+ head('Type and country',X2,ry+=16);m=mix(G,me.g,ix.g);ry=bars(m,X2,ry+8,CW,118,Math.max(...m.map(x=>Math.max(x[1],x[2]))));
+ y=Math.max(ly,ry)+6;rule(y);y+=18;
+ head('In three bad periods',M,y);const f=i=>`${sg(me.r[i])}, ${me.r[i]<0?'-':'+'}${$$(Math.abs(me.r[i])*me.tot/100)}`;
+ const by=bars(PER.map((p,i)=>[p.replace('January to March','Jan to Mar'),me.r[i],ix.r[i],f(i),sg(ix.r[i])]),M,y+8,CW+24,88,Math.max(...me.r.concat(ix.r).map(Math.abs)),98);
+ head('Fees',X2,y);let fy=y+15;fy+=t(`Pays ${$$(me.fee)} a year (${pc(me.mer,2)}). ${cm.l} would cost ${$$(ix.fee)} (${pc(ix.mer,2)}).`,X2,fy,{w:CW,z:8.5});
+ fy+=t(`Over 25 years, fees take ${$$(me.lost)} here and ${$$(ix.lost)} in ${cm.l}, if both grow 6.3% a year before fees.`,X2,fy+3,{w:CW,z:8.5});
+ y=Math.max(by,fy)+8;rule(y);
+ if(cur&&REV[cur]){head('Recommendation',M,y+18);y+=34;for(const[h,x]of REV[cur]){t(h,M,y,{b:1,z:8.5});y+=Math.max(14,t(x,M+88,y,{w:W-2*M-88,z:8.5}))+4}y+=2;rule(y)}
+ t('For learning only, not investment advice. Past returns do not predict future ones. Company shares count only the largest holdings each fund publishes, so they are minimums. Some 2008 and early 2020 returns use a market index in place of a fund\'s own return. Methods and sources are on the Portfolio checkup page.',M,y+13,{z:7.5,w:W-2*M,c:soft});
+ return d;
+}
+let dl=null;const native=!window.claude?.use;
+lib().catch(()=>{});
+if(!native)window.claude.use('downloads').then(x=>{dl=x;if(!x){$('pdf').hidden=true;$('msg').textContent='The PDF report is not available in this view.'}});
+$('pdf').onclick=async()=>{const m=$('msg');m.textContent='';try{await lib();const b=report().output('blob'),n='portfolio-checkup.pdf';
+ if(dl)await dl.save({filename:n,data:b});else if(native){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()}else{m.textContent='Still getting ready. Try again in a moment.';return}
+ m.textContent='Report saved.'}catch(e){m.textContent=e?.code==='declined'?'':'The report could not be saved. Please try again.'}};
+$('cmp').onchange=e=>{C=e.target.value;upd()};
+$('tb').innerHTML=Object.values(F).map(f=>`<tr><td>${f.st?f.n+' shares':f.n}</td><td>${f.m?pc(f.m,2):'none'}</td>${f.r.map((x,i)=>`<td>${sg(x)}${f.p[i]?'*':''}</td>`).join('')}</tr>`).join('');
+$('src').innerHTML=[['Vanguard: VFV fact sheet, November 2026','https://fund-docs.vanguard.com/VFV_SandP_500_Index_ETF_9563_FS_EN_CA.pdf'],['Fund Library: VFV calendar returns','https://www.fundlibrary.com/Etfs/Detail/vanguard-sp-500-index-etf/368088'],['BlackRock: XQQ ETF Facts','https://www.blackrock.com/ca/investors/en/literature/etf-summary/xqq-facts-en-ca.pdf'],['BlackRock: XQQ fact sheet (French)','https://www.blackrock.com/ca/investisseurs/fr/literature/fact-sheet/xqq-ishares-nasdaq-100-index-etf-cad-hedged-fund-fact-sheet-fr-ca.pdf'],['Investing for Canadians: XQQ holdings','https://investingforcanadians.ca/etfs/xqq/'],['StockAnalysis: TEC holdings','https://stockanalysis.com/quote/tsx/TEC/holdings/'],['TD: TEC fund page','https://www.td.com/ca/en/asset-management/funds/solutions/mutual-funds/fundcard?fundId=7113&fundname=TD-Global-Technology-Leaders-Index-ETF'],['Fund Library: TEC calendar returns','https://fundlibrary.com/Etfs/Detail/td-global-technology-leaders-index-etf/477972'],['RBC: Canadian Dividend Fund Facts, Series A','https://funds.rbcgam.com/pdf/fund-facts/funds/rbf266_e.pdf'],['RBC: Canadian Dividend Fund monthly page (US$ version, same fund)','https://www.rbcgam.com/documents/fund-pages/monthly/rbf405_e.pdf'],['BlackRock: XIC ETF Facts','https://www.blackrock.com/ca/investors/en/literature/etf-summary/xic-facts-en-ca.pdf'],['StockAnalysis: XIC holdings','https://stockanalysis.com/quote/tsx/XIC/holdings/'],['BlackRock: XEQT ETF Facts','https://www.blackrock.com/ca/individual/en/literature/etf-summary/xeqt-facts-en-ca.pdf'],['Just Buy XEQT: look-through holdings from the BlackRock file','https://justbuyxeqt.ca/xeqt-monthly/'],['BlackRock: XBB ETF Facts','https://www.blackrock.com/ca/investors/en/literature/etf-summary/xbb-facts-en-ca.pdf'],['BMO: 2008 index returns in Canadian dollars, Appendix K','https://privatewealth.bmo.com/documents/119185/119211/Investing+Handbook.pdf/ac07eee8-a3c5-46be-a5d7-45990885c075'],['Nasdaq: Nasdaq-100 total returns','https://indexes.nasdaq.com/docs/NDX_Extended%20Presentation_December%202022.pdf'],['Nasdaq: first quarter of 2020','https://www.nasdaq.com/articles/when-performance-matters:-nasdaq-100-vs.-sp-500-2020-04-24'],['The Campbell Team: index returns to March 31, 2020','https://thecampbellteam.ca/content/uploads/sites/838/Portfolio-Perspectives-Spring-2020.pdf'],['Investing for Canadians: ZSP','https://investingforcanadians.ca/etfs/zsp/'],['Investing for Canadians: XEF','https://investingforcanadians.ca/etfs/xef/'],['Investing for Canadians: XEC','https://investingforcanadians.ca/etfs/xec/'],['BlackRock: XEC ETF Facts','https://blackrock.com/ca/institutional/en/literature/etf-summary/xec-facts-en-ca.pdf'],['BlackRock: XUS ETF Facts','https://www.blackrock.com/ca/investors/en/literature/etf-summary/xus-facts-en-ca.pdf'],['BlackRock: XIU ETF Facts','https://www.blackrock.com/ca/individual/en/literature/etf-summary/xiu-facts-en-ca.pdf'],['BlackRock: XGRO ETF Facts','https://www.blackrock.com/ca/investors/en/literature/etf-summary/xgro-facts-en-ca.pdf'],['BlackRock: XBAL ETF Facts','https://www.blackrock.com/ca/investors/en/literature/etf-summary/xbal-facts-en-ca.pdf'],['BlackRock: XSB ETF Facts','https://www.blackrock.com/ca/investors/en/literature/etf-summary/xsb-facts-en-ca.pdf'],['Vanguard: VCN fact sheet','https://fund-docs.vanguard.com/VCN_FTSE_Canada_All_Cap_Index_ETF_9561_FS_EN_CA.pdf'],['Vanguard: VDY fact sheet','https://fund-docs.vanguard.com/VDY_FTSE_Canadian_High_Dividend_Yield_Index_ETF_9560_FS_EN_CA.pdf'],['Vanguard: VEQT fact sheet','https://fund-docs.vanguard.com/VEQT_All_Equity_ETF_Portfolio_9692_FS_EN_CA.pdf'],['Vanguard: VEQT ETF Facts','https://fund-docs.vanguard.com/VEQT_All_Equity_ETF_Portfolio_ETF_9692_EN_FACTS.pdf'],['Vanguard: VGRO fact sheet','https://fund-docs.vanguard.com/VGRO_Growth_ETF_Portfolio_9579_FS_EN_CA.pdf'],['BMO: ZLB ETF Facts','https://fundfacts.bmo.com/EtfEnglish/BMO_Low_Volatility_Canadian_Equity_ETF-EN-CAD_Units.pdf'],['KoalaGains: ZAG','https://koalagains.com/etfs/TSX/ZAG'],['Global X: CASH ETF Facts','https://www.globalx.ca/wp-content/uploads/2026/08/CASH-ETF_Fact_Sheet-EN.pdf'],['RBC: Select Balanced Fund Facts, Series A','https://funds.rbcgam.com/pdf/fund-facts/funds/rbf460_e.pdf'],['RBC: Select Balanced monthly page (US$ version, same fund)','https://www.rbcgam.com/documents/fund-pages/monthly/rbf517_e.pdf'],...['RY.TO','TD.TO','BMO.TO','BNS.TO','ENB.TO','CNR.TO','BCE.TO','FTS.TO','SHOP.TO','AAPL','MSFT','NVDA','GOOGL','AMZN','TSLA'].map(t=>[`Digrin: ${t} month-end prices`,`https://www.digrin.com/stocks/detail/${t}/price`]),['FP Canada: 2026 projection assumptions','https://www.fpcanada.ca/docs/professionalsitelibraries/standards/projection-assumption-guidelines.pdf']].map(([t,u])=>`<li><a href="${u.replace(/&/g,'&amp;')}">${t}</a></li>`).join('');
+const start=d=>{try{d=d?.H?d:JSON.parse(localStorage.getItem('pc1'))}catch{}
+ if(Array.isArray(d?.H)){H=d.H.filter(x=>F[x[0]]).map(x=>[x[0],+x[1]||0]);H=H.filter((x,i)=>H.findIndex(y=>y[0]===x[0])===i);if(CMP[d.C])C=d.C;if(Array.isArray(d.mine))mine=d.mine.filter(x=>F[x[0]]).map(x=>[x[0],+x[1]||0])}
+ $('cmp').value=C;rows();draw();save()};
+rows();draw();
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}</script></body></html>
